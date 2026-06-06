@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FinTech Management Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 250px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #f1f1f1;
+            margin: 5px 0;
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .delete-btn {
+            float: right;
+            background: red;
+            color: white;
+            border: none;
+            padding: 3px 8px;
+            cursor: pointer;
+        }
+
+        .summary {
+            text-align: center;
+            margin: 20px;
+        }
+
+        .summary div {
+            font-size: 20px;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>FinTech Management Dashboard</h1>
+
+<div class="summary">
+    <div>Total Income: ₹<span id="incomeTotal">0</span></div>
+    <div>Total Expenses: ₹<span id="expenseTotal">0</span></div>
+    <div>Total Investments: ₹<span id="investmentTotal">0</span></div>
+    <div><strong>Net Balance: ₹<span id="balance">0</span></strong></div>
+</div>
+
+<div class="dashboard">
+
+    <div class="card">
+        <h2>Add Transaction</h2>
+
+        <select id="type">
+            <option value="Income">Income</option>
+            <option value="Expense">Expense</option>
+            <option value="Investment">Investment</option>
+        </select>
+
+        <input type="text" id="description" placeholder="Description">
+
+        <input type="number" id="amount" placeholder="Amount">
+
+        <button onclick="addTransaction()">Add</button>
+    </div>
+
+    <div class="card">
+        <h2>Transactions</h2>
+        <ul id="transactionList"></ul>
+    </div>
+
+    <div class="card">
+        <h2>Financial Insights</h2>
+        <p id="insight">Add transactions to view insights.</p>
+    </div>
+
+</div>
+
+<script>
+let transactions = [];
+
+function addTransaction() {
+    let type = document.getElementById("type").value;
+    let description = document.getElementById("description").value;
+    let amount = parseFloat(document.getElementById("amount").value);
+
+    if(description === "" || isNaN(amount)) {
+        alert("Please enter valid details");
+        return;
+    }
+
+    transactions.push({
+        type,
+        description,
+        amount
+    });
+
+    document.getElementById("description").value = "";
+    document.getElementById("amount").value = "";
+
+    displayTransactions();
+    updateSummary();
+}
+
+function deleteTransaction(index) {
+    transactions.splice(index, 1);
+    displayTransactions();
+    updateSummary();
+}
+
+function displayTransactions() {
+    let list = document.getElementById("transactionList");
+    list.innerHTML = "";
+
+    transactions.forEach((transaction, index) => {
+        let li = document.createElement("li");
+
+        li.innerHTML =
+            transaction.type +
+            " - " +
+            transaction.description +
+            " : ₹" +
+            transaction.amount +
+            `<button class="delete-btn" onclick="deleteTransaction(${index})">X</button>`;
+
+        list.appendChild(li);
+    });
+}
+
+function updateSummary() {
+    let income = 0;
+    let expense = 0;
+    let investment = 0;
+
+    transactions.forEach(t => {
+        if(t.type === "Income")
+            income += t.amount;
+        else if(t.type === "Expense")
+            expense += t.amount;
+        else
+            investment += t.amount;
+    });
+
+    let balance = income - expense - investment;
+
+    document.getElementById("incomeTotal").innerText = income;
+    document.getElementById("expenseTotal").innerText = expense;
+    document.getElementById("investmentTotal").innerText = investment;
+    document.getElementById("balance").innerText = balance;
+
+    let insight = "";
+
+    if(income === 0) {
+        insight = "Add income data to generate insights.";
+    } else {
+        let savingsRate = ((balance / income) * 100).toFixed(2);
+
+        insight =
+            `Savings Rate: ${savingsRate}%<br>
+             Expenses: ${((expense/income)*100).toFixed(2)}% of Income<br>
+             Investments: ${((investment/income)*100).toFixed(2)}% of Income`;
+    }
+
+    document.getElementById("insight").innerHTML = insight;
+}
+</script>
+
+</body>
+</html>
